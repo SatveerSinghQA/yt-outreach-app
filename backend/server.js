@@ -18,6 +18,7 @@ const allowedOrigins = [
 
 app.use(
   cors({
+    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
     origin: allowedOrigins,
     allowedHeaders: ['Content-Type', 'x-workspace-id'],
   })
