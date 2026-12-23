@@ -13,16 +13,27 @@ const app = express();
 // Allow local Vite dev server and deployed Vercel frontend
 const allowedOrigins = [
   'http://localhost:5173',
-  process.env.FRONTEND_URL,
+  'https://yt-outreach-app.vercel.app',
+  process.env.FRONTEND_URL?.replace(/\/+$/, ''),
 ].filter(Boolean);
 
-app.use(
-  cors({
-    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
-    origin: allowedOrigins,
-    allowedHeaders: ['Content-Type', 'x-workspace-id'],
-  })
-);
+const corsOptions = {
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    console.warn(`Blocked by CORS: ${origin}`);
+    return callback(null, false);
+  },
+  methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'x-workspace-id'],
+  optionsSuccessStatus: 204,
+};
+
+app.use(cors(corsOptions));
+// Reuse the exact same corsOptions for preflight OPTIONS requests
+// app.options('*', cors(corsOptions));
+
 app.use(express.json());
 
 connectDB();
