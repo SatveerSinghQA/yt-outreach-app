@@ -3,8 +3,8 @@ import axios from 'axios';
 import { Send, Search, Play, Pause, Sparkles, Mail, CheckCircle2, Clock } from 'lucide-react';
 import './App.css';
 
-const API_BASE =
-  import.meta.env.VITE_API_BASE || 'http://localhost:5000/api/outreach';
+const rawBase = import.meta.env.VITE_API_BASE || 'https://yt-outreach-app.onrender.com/api/outreach';
+const API_BASE = rawBase.replace(/\/+$/, '');
 
 const NICHE_PRESETS = [
   { label: 'Tech & Gadgets', query: 'tech reviews' },
