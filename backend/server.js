@@ -54,13 +54,17 @@ app.post('/api/outreach/discover', async (req, res) => {
   try {
     const workspaceId = getWorkspaceId(req);
     const {
-      senderEmail,
-      gmailAppPassword,
-      senderPhone,
-      portfolioUrl,
-      serviceNeeded,
-      niche,
-    } = req.body;
+  senderEmail,
+  gmailAppPassword,
+  senderPhone,
+  portfolioUrl,
+  serviceNeeded,
+  niche,
+  minSubscribers = 5000,
+  maxSubscribers = 300000,
+} = req.body;
+
+
 
     // Save or update ONLY this workspace's campaign config in MongoDB
     await CampaignConfig.findOneAndUpdate(
@@ -78,11 +82,19 @@ app.post('/api/outreach/discover', async (req, res) => {
     );
 
     // Find YouTubers who need this service
-    const rawLeads = await findYouTubeLeads({ niche, serviceNeeded, maxResults: 15 });
+      const rawLeads = await findYouTubeLeads({
+    niche,
+    serviceNeeded,
+    maxResults: 15,
+    minSubscribers,
+    maxSubscribers,
+  });
+    // const rawLeads = await findYouTubeLeads({ niche, serviceNeeded, maxResults: 15 });
     const savedLeads = [];
 
     for (const item of rawLeads) {
       // Skip if this channel already exists in THIS workspace
+      await new Promise((resolve) => setTimeout(resolve, 1200));
       const exists = await Lead.findOne({ workspaceId, channelId: item.channelId });
       if (exists) continue;
 

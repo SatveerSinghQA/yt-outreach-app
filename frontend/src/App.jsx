@@ -17,7 +17,17 @@ const NICHE_PRESETS = [
   { label: 'Entertainment', query: 'comedy commentary' },
 ];
 
+const SUB_PRESETS = [
+  { label: '1k – 10k', min: 1000, max: 10000 },
+  { label: '5k – 50k', min: 5000, max: 50000 },
+  { label: '10k – 100k', min: 10000, max: 100000 },
+  { label: '50k – 300k', min: 50000, max: 300000 },
+];
+
 export default function App() {
+  const [minSubscribers, setMinSubscribers] = useState(5000);
+  const [maxSubscribers, setMaxSubscribers] = useState(300000);
+
   const [workspaceId, setWorkspaceId] = useState(
     new URLSearchParams(window.location.search).get('ws') || 'satveer'
   );
@@ -95,11 +105,25 @@ export default function App() {
   // Discover creators + generate Gemini AI pitches
   const handleDiscover = async (e) => {
     e.preventDefault();
+
+    const parsedMin = minSubscribers === '' ? 0 : Number(minSubscribers);
+    const parsedMax = maxSubscribers === '' ? null : Number(maxSubscribers);
+
+    if (parsedMax !== null && parsedMin > parsedMax) {
+      setStatusMsg('❌ Min subscribers cannot be greater than max subscribers.');
+      return;
+    }
+
     setLoading(true);
     setStatusMsg('🔍 Scanning YouTube channels & drafting personalized pitches with Gemini AI...');
 
     try {
-      const res = await axios.post(`${API_BASE}/discover`, form, apiConfig);
+      const payload = {
+        ...form,
+        minSubscribers: parsedMin,
+        maxSubscribers: parsedMax,
+      };
+      const res = await axios.post(`${API_BASE}/discover`, payload, apiConfig);
       setStatusMsg(`✅ ${res.data.message}`);
       await fetchDashboard();
     } catch (err) {
@@ -292,6 +316,53 @@ export default function App() {
             <option value="video-editing">Video Editing</option>
             <option value="thumbnail">Thumbnail Design</option>
           </select>
+
+          <label>Subscriber Range Filter</label>
+          <div className="niche-badges" style={{ marginBottom: '8px' }}>
+            {SUB_PRESETS.map((preset) => {
+              const isActive =
+                Number(minSubscribers) === preset.min &&
+                Number(maxSubscribers) === preset.max;
+              return (
+                <button
+                  type="button"
+                  key={preset.label}
+                  className={`niche-badge ${isActive ? 'active' : ''}`}
+                  onClick={() => {
+                    setMinSubscribers(preset.min);
+                    setMaxSubscribers(preset.max);
+                  }}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+            <div>
+              <label style={{ fontSize: '0.8rem' }}>Min Subscribers</label>
+              <input
+                type="number"
+                min="0"
+                step="100"
+                placeholder="e.g., 1000"
+                value={minSubscribers}
+                onChange={(e) => setMinSubscribers(e.target.value)}
+              />
+            </div>
+            <div>
+              <label style={{ fontSize: '0.8rem' }}>Max Subscribers</label>
+              <input
+                type="number"
+                min="0"
+                step="100"
+                placeholder="e.g., 50000"
+                value={maxSubscribers}
+                onChange={(e) => setMaxSubscribers(e.target.value)}
+              />
+            </div>
+          </div>
 
           <label>Target YouTube Niche</label>
           <div className="niche-badges">
